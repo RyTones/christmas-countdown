@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, festive, readable from across the kitchen
+   IDEA: a paper advent calendar hung on the fridge
+   PICTURE: giant day count over a 25-door advent grid, gentle snowfall
+   COLOUR and TYPE: pine green field, cream doors, cranberry accent; Mountains of Christmas + Nunito
+   LAYOUT: one centred column sized for a portrait fridge screen; plain ES5 for an old browser */
+html,body{margin:0;padding:0;height:100%}
+body{background:#0f3d2e;background:-webkit-radial-gradient(50% 20%,circle,#17573f 0%,#0f3d2e 55%,#0a2a20 100%);background:radial-gradient(circle at 50% 20%,#17573f 0%,#0f3d2e 55%,#0a2a20 100%);color:#fbf5e6;font-family:'Nunito',Arial,sans-serif;overflow:hidden;text-align:center}
+#snow{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.wrap{position:relative;z-index:1;max-width:900px;margin:0 auto;padding:6vh 5vw 4vh;box-sizing:border-box;height:100%}
+h1{font-family:'Mountains of Christmas',Georgia,serif;font-weight:700;font-size:9vw;line-height:1.05;margin:0 0 1vh;color:#fbf5e6}
+.sub{font-size:3.2vw;font-weight:600;color:#cfe3d6;margin:0 0 3vh}
+.big{font-family:'Nunito',Arial,sans-serif;font-weight:800;font-size:34vw;line-height:.95;color:#fff;text-shadow:0 .6vw 0 #b3122e,0 1.4vw 2.4vw rgba(0,0,0,.35)}
+.biglbl{font-size:5vw;font-weight:800;letter-spacing:.02em;color:#ffd7a8;margin:1vh 0 4vh}
+.clock{display:table;margin:0 auto 5vh;border-spacing:2vw 0}
+.unit{display:table-cell;background:#fbf5e6;color:#7a0f22;border-radius:2vw;padding:2vh 3vw;min-width:16vw;box-shadow:0 .8vw 0 #c9bfa6}
+.unit b{display:block;font-size:9vw;font-weight:800;line-height:1}
+.unit span{display:block;font-size:2.6vw;font-weight:600;color:#5a4a3a;margin-top:.5vh}
+.cal{font-size:0;margin:0 auto;max-width:96%}
+.door{display:inline-block;vertical-align:top;width:15.5%;margin:.6%;font-size:4vw;font-weight:800;line-height:1;padding:2.2vw 0;border-radius:1.4vw;background:#fbf5e6;color:#0f3d2e;box-shadow:0 .5vw 0 #c9bfa6}
+.door.open{background:#b3122e;color:#ffd7a8;box-shadow:0 .5vw 0 #7a0f22}
+.door.today{background:#f2b33d;color:#4a1a00;box-shadow:0 .5vw 0 #b07a17,0 0 0 .5vw #fff}
+.door.xmas{width:32.5%}
+.foot{font-size:2.6vw;color:#a9c9b6;margin-top:3vh}
+.merry .big{font-size:16vw;font-family:'Mountains of Christmas',Georgia,serif}
+@media (orientation:landscape){
+  h1{font-size:5vw}.sub{font-size:1.8vw}.big{font-size:16vw}.biglbl{font-size:2.6vw}
+  .unit b{font-size:5vw}.unit span{font-size:1.4vw}.unit{min-width:9vw}
+  .door{font-size:2vw;padding:1.1vw 0}.foot{font-size:1.4vw}.wrap{max-width:1100px}
+}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="wrap" id="app">
+  <h1>Countdown to Christmas</h1>
+  <p class="sub" id="date">&nbsp;</p>
+  <div class="big" id="days">--</div>
+  <div class="biglbl" id="dayslbl">days to go</div>
+  <div class="clock">
+    <div class="unit"><b id="h">--</b><span>hours</span></div>
+    <div class="unit"><b id="m">--</b><span>minutes</span></div>
+    <div class="unit"><b id="s">--</b><span>seconds</span></div>
+  </div>
+  <div class="cal" id="cal"></div>
+  <p class="foot" id="foot">&nbsp;</p>
+</div>
+<script>
+(function(){
+  var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var WEEK=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function pad(n){return n<10?'0'+n:''+n;}
+  function el(id){return document.getElementById(id);}
+  var lastCalKey='';
+
+  function drawCal(now){
+    var key=now.getFullYear()+'-'+now.getMonth()+'-'+now.getDate();
+    if(key===lastCalKey)return;
+    lastCalKey=key;
+    var inDec=now.getMonth()===11, d=now.getDate(), html='';
+    for(var i=1;i<=25;i++){
+      var cls='door';
+      if(inDec&&i<d)cls+=' open';
+      if(inDec&&i===d)cls+=' today';
+      if(i===25)cls+=' xmas';
+      html+='<div class="'+cls+'">'+(i===25?'25 ★':i)+'</div>';
+    }
+    el('cal').innerHTML=html;
+  }
+
+  function tick(){
+    var now=new Date();
+    var y=now.getFullYear();
+    el('date').innerHTML=WEEK[now.getDay()]+', '+MONTHS[now.getMonth()]+' '+now.getDate();
+    drawCal(now);
+
+    if(now.getMonth()===11&&now.getDate()===25){
+      document.body.className='merry';
+      el('days').innerHTML='Merry Christmas!';
+      el('dayslbl').innerHTML='Today is the day';
+      el('h').innerHTML=el('m').innerHTML=el('s').innerHTML='00';
+      el('foot').innerHTML='Enjoy the day together';
+      return;
+    }
+    document.body.className='';
+    var target=new Date(y,11,25,0,0,0);
+    if(now>target)target=new Date(y+1,11,25,0,0,0);
+    var diff=Math.floor((target-now)/1000);
+    var days=Math.floor(diff/86400); diff-=days*86400;
+    var h=Math.floor(diff/3600); diff-=h*3600;
+    var m=Math.floor(diff/60), s=diff-m*60;
+    el('days').innerHTML=days;
+    el('dayslbl').innerHTML=days===1?'day to go':(days===0?'Christmas Eve!':'days to go');
+    el('h').innerHTML=pad(h); el('m').innerHTML=pad(m); el('s').innerHTML=pad(s);
+    var sleeps=days+1;
+    el('foot').innerHTML=sleeps===1?'Just 1 more sleep!':sleeps+' more sleeps';
+  }
+  tick();
+  setInterval(tick,1000);
+
+  /* gentle snowfall */
+  var c=el('snow'), ctx=c.getContext&&c.getContext('2d');
+  if(!ctx)return;
+  var flakes=[], W=0, H=0;
+  function size(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+  size();
+  window.addEventListener('resize',size,false);
+  for(var i=0;i<70;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.3+Math.random()*.9,w:Math.random()*6.28});
+  var raf=window.requestAnimationFrame||window.webkitRequestAnimationFrame||function(f){return setTimeout(f,33);};
+  function snow(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    for(var i=0;i<flakes.length;i++){
+      var f=flakes[i];
+      f.y+=f.v; f.w+=.01; f.x+=Math.sin(f.w)*.4;
+      if(f.y>H+5){f.y=-5;f.x=Math.random()*W;}
+      ctx.moveTo(f.x,f.y); ctx.arc(f.x,f.y,f.r,0,6.283);
+    }
+    ctx.fill();
+    raf(snow);
+  }
+  snow();
+})();
+</script>
+</body>
+</html>
